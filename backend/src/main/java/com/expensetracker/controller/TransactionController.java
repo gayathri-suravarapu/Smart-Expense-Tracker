@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/transactions")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
+
 public class TransactionController {
 
     private final TransactionService transactionService;

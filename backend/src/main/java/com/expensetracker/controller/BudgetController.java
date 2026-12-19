@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/budgets")
-@CrossOrigin(origins = "http://localhost:5173", allowCredentials = "true")
+
 public class BudgetController {
 
     private final BudgetService budgetService;
