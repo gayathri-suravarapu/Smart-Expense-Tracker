@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   Navigate,
+  useNavigate,
 } from "react-router-dom";
 
 import Sidebar from "./components/Sidebar";
@@ -91,12 +92,12 @@ function AppLayout({
   );
 }
 
-function App() {
-  const [user, setUser] = useState(null);
+function AppContent() {
+  const navigate = useNavigate();
 
+  const [user, setUser] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [budgets, setBudgets] = useState([]);
-
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -116,7 +117,6 @@ function App() {
         const response = await api.get("/auth/me");
 
         setUser(response.data);
-
         await loadUserData();
 
       } catch (err) {
@@ -139,9 +139,7 @@ function App() {
   const handleLogin = async (loggedInUser) => {
     try {
       setError("");
-
       setUser(loggedInUser);
-
       await loadUserData();
 
     } catch (err) {
@@ -168,7 +166,7 @@ function App() {
     setTransactions([]);
     setBudgets([]);
 
-    window.location.href = "/login";
+    navigate("/login", { replace: true });
   };
 
   if (loading) {
@@ -176,52 +174,58 @@ function App() {
   }
 
   if (error) {
-    return <p>{error} Please check that your backend is running.</p>;
+    return <p>{error} Please check your backend configuration.</p>;
   }
 
   return (
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Login onLogin={handleLogin} />
+          )
+        }
+      />
+
+      <Route
+        path="/register"
+        element={
+          user ? (
+            <Navigate to="/" replace />
+          ) : (
+            <Register />
+          )
+        }
+      />
+
+      <Route
+        path="/*"
+        element={
+          user ? (
+            <AppLayout
+              user={user}
+              onLogout={handleLogout}
+              transactions={transactions}
+              setTransactions={setTransactions}
+              budgets={budgets}
+              setBudgets={setBudgets}
+            />
+          ) : (
+            <Navigate to="/login" replace />
+          )
+        }
+      />
+    </Routes>
+  );
+}
+
+function App() {
+  return (
     <BrowserRouter>
-      <Routes>
-        <Route
-          path="/login"
-          element={
-            user ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Login onLogin={handleLogin} />
-            )
-          }
-        />
-
-        <Route
-          path="/register"
-          element={
-            user ? (
-              <Navigate to="/" replace />
-            ) : (
-              <Register />
-            )
-          }
-        />
-
-        <Route
-          path="/*"
-          element={
-            user ? (
-              <AppLayout
-                user={user}
-                onLogout={handleLogout}
-                transactions={transactions}
-                setTransactions={setTransactions}
-                budgets={budgets}
-                setBudgets={setBudgets}
-              />
-            ) : (
-              <Navigate to="/login" replace />
-            )
-          }
-        />
-      </Routes>
+      <AppContent />
     </BrowserRouter>
   );
 }
